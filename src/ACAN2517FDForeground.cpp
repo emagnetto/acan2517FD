@@ -202,16 +202,18 @@ bool Foreground::initializeStep(uint64_t nowUs) {
             uint8_t width;
             uint32_t value;
         };
-        // 40 MHz, BRP=1 and 80% sample points. Data TSEG1/2 is 15/4,
-        // 7/2 or 3/1 at 2/4/8 Mbit/s respectively; SJW=TSEG2.
-        // Auto TDC offset follows data TSEG1 (15, 7 or 3 clock ticks),
+        // At 40 MHz and BRP=1, data TSEG1/2 is 15/4, 7/2, 6/1 or 3/1
+        // at 2/4/5/8 Mbit/s respectively; SJW=TSEG2.
+        // Auto TDC offset follows data TSEG1 in controller clocks,
         // matching the existing ACAN settings convention. Recovery reapplies
         // this same bound configuration; it never changes bitrate itself.
         const bool fastNominal = arbitrationHz(config_.timing) == 1000000;
         const uint32_t dataRate = dataHz(config_.timing);
         const uint32_t dataTiming = dataRate == 8000000 ? 0x00020000u
+                                    : dataRate == 5000000 ? 0x00050000u
                                     : dataRate == 4000000 ? 0x00060101u : 0x000E0303u;
         const uint32_t tdc = dataRate == 8000000 ? 0x02020300u
+                             : dataRate == 5000000 ? 0x02020600u
                              : dataRate == 4000000 ? 0x02020700u : 0x02020F00u;
         const Setting settings[] = {{0xE07, 1, 3},
                                     {Con, 1, 0x60},

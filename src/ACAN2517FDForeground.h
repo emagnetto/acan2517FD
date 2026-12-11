@@ -37,18 +37,20 @@ class ForegroundIo {
 
 // Fixed 40 MHz profiles for the opt-in foreground engine only. Legacy ACAN
 // settings/entry points do not use this type or change their defaults.
-enum class ForegroundTimingProfile : uint8_t { K500M2 = 0, K1000M4 = 1, K500M4 = 2, K1000M8 = 3 };
+enum class ForegroundTimingProfile : uint8_t { K500M2 = 0, K1000M4 = 1, K500M4 = 2, K1000M8 = 3, K1000M5 = 4 };
 
 constexpr bool validTimingProfile(ForegroundTimingProfile profile) {
-    return static_cast<uint8_t>(profile) <= 3;
+    return static_cast<uint8_t>(profile) <= static_cast<uint8_t>(ForegroundTimingProfile::K1000M5);
 }
 
 constexpr uint32_t arbitrationHz(ForegroundTimingProfile profile) {
-    return profile == ForegroundTimingProfile::K1000M4 || profile == ForegroundTimingProfile::K1000M8
+    return profile == ForegroundTimingProfile::K1000M4 ||
+                   profile == ForegroundTimingProfile::K1000M8 || profile == ForegroundTimingProfile::K1000M5
                ? 1000000 : 500000;
 }
 constexpr uint32_t dataHz(ForegroundTimingProfile profile) {
     return profile == ForegroundTimingProfile::K1000M8 ? 8000000
+           : profile == ForegroundTimingProfile::K1000M5 ? 5000000
            : profile == ForegroundTimingProfile::K500M2 ? 2000000 : 4000000;
 }
 
